@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from . import auth
+from . import auth, events
 from .db import initialize
 
 
@@ -15,6 +15,7 @@ def create_app(database_path: str, secret: str) -> FastAPI:
     app.state.database_path = database_path
     app.state.secret = secret
     app.include_router(auth.router)
+    app.include_router(events.router)
     return app
 
 
