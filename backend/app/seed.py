@@ -14,12 +14,13 @@ def main():
     parser.add_argument('--email', default='admin@example.com')
     parser.add_argument('--demo', action='store_true', help='Insert synthetic events')
     args = parser.parse_args()
+    email = args.email.strip().lower()
     path = os.getenv('EVENTFLOW_DB', 'data/eventflow.sqlite3')
     initialize(path)
     with connection(path) as db:
-        existing = db.execute('SELECT role FROM users WHERE email=?', (args.email.lower(),)).fetchone()
+        existing = db.execute('SELECT role FROM users WHERE email=?', (email,)).fetchone()
     if existing is None:
-        data = Registration(name='EventFlow Admin', email=args.email, password=getpass.getpass('Choose admin password (8+ characters): '))
+        data = Registration(name='EventFlow Admin', email=email, password=getpass.getpass('Choose admin password (8+ characters): '))
         add_user(path, data.name, data.email, data.password, 'ADMIN')
         print('Administrator created.')
     elif existing['role'] != 'ADMIN':

@@ -6,6 +6,6 @@ app/bookings.py      47      0   100%
 app/db.py            28      0   100%
 app/events.py       129      2    98%   112, 141
 app/main.py          29      6    79%   14, 32-36
-app/seed.py          32     32     0%   2-44
+app/seed.py          33      1    97%   45
 -----------------------------------------------
-TOTAL               343     42    88%
+TOTAL               344     11    97%
