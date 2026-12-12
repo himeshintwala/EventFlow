@@ -18,3 +18,29 @@ def login(client, email="user@example.com", password="strong-password"):
     response = client.post("/api/auth/login", json={"email": email, "password": password})
     assert response.status_code == 200, response.text
     return {"Authorization": "Bearer " + response.json()["token"]}
+
+
+@pytest.fixture
+def user(client):
+    register(client)
+    return login(client)
+
+
+@pytest.fixture
+def admin(client):
+    from app.auth import add_user
+    add_user(client.app.state.database_path, 'Admin', 'admin@example.com', 'strong-password', 'ADMIN')
+    return login(client, 'admin@example.com')
+
+
+def event_data(**changes):
+    from datetime import datetime, timedelta, timezone
+    return {'code': 'EV-001', 'name': 'Developer Summit', 'venue': 'Ahmedabad',
+            'category': 'conference', 'startsAt': (datetime.now(timezone.utc) + timedelta(days=5)).isoformat(),
+            'ticketPrice': 199.50, 'seatsAvailable': 10, **changes}
+
+
+def create_event(client, admin, **changes):
+    response = client.post('/api/events', headers=admin, json=event_data(**changes))
+    assert response.status_code == 201, response.text
+    return response.json()
