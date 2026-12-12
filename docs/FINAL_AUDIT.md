@@ -1,29 +1,85 @@
-# Final audit
 
-Scope: the original Event Ticket Booking System kata, the follow-up email allowing any tech stack, the placement talk guidance on specifications, test-first development and AI transparency, and the project's coding standards and implementation plan.
+# Final Audit
 
-| Area | Result / evidence |
+## Scope
+
+This audit evaluates EventFlow against the original Event Ticket
+Booking System assessment, updated technology-stack guidance,
+coding standards and software craftsmanship principles.
+
+## Requirements verification
+
+| Area | Result |
 |---|---|
-| All 11 required routes | Implemented; see API_CONTRACT.md and backend tests |
-| Required event and booking fields | Persistent SQLite schema and response serializers |
-| Unique event codes | Create/update conflict tests |
-| Ticket counts, inventory and start time | Invalid quantity, past event, concurrency and rollback tests |
-| Booking owner, historical price, cancellation | Booking and cancellation tests |
-| Admin authorization | Protected endpoint tests and seed tests |
-| User and admin UI | Offline browser smoke report and screenshots; normal React/Vite verification pending |
-| Git and TDD | Actual red/green commits, with AI co-author trailers |
-| AI skills, specifications, design, coding standards | AGENTS.md, .ai/skills/, docs/, IMPLEMENTATION_PLAN.md |
-| Test evidence | 31 backend tests, 97% backend line coverage; 5 frontend API-client tests; offline browser smoke pass |
-| CI and live deployment | CI configured; hosted run and optional deployment not verified |
-| Full AI histories and candidate reflection | Pending candidate action; mandatory before submitting |
+| All 11 required API routes | Implemented |
+| Required event and booking fields | Persistent SQLite storage |
+| Unique event codes | Tested |
+| Ticket quantity validation | Tested |
+| Concurrent booking protection | Tested |
+| Historical booking prices | Tested |
+| Cancellation and inventory restoration | Tested |
+| Admin authorization | Tested |
+| User and admin interfaces | Implemented and locally verified |
+| Git and TDD | Incremental commits with AI attribution |
+| AI skills and instructions | Included |
+| Requirements and architecture | Documented |
+| Coding standards and design | Documented |
+| Backend tests | 32 passed |
+| Backend line coverage | 97% |
+| Frontend API-client tests | 5 passed |
+| Backend and frontend linting | Passed |
+| Production build | Passed |
+| npm security audit | Zero vulnerabilities |
+| Application screenshots | Seven included |
+| GitHub Actions | Both jobs passed |
+| Railway deployment | Public URL accessible |
+| AI usage reflection | Included in README |
+| AI conversation records | Selected development record and review included; acceptance of alternative format requires confirmation |
 
-## Regressions found and fixed during the audit
-- Adding seats must consider both available and already-booked seats when enforcing total capacity.
-- Resource IDs outside SQLite's integer range are validation errors, not server crashes.
-- Network failures and non-JSON gateway errors need useful UI messages.
-- Repeated admin provisioning must normalize the email before checking for an existing account.
+## Improvements made during review
 
-These cases were tested before the fixes, then rerun. Commit history preserves the sequence. No fabricated tests or human authorship claims are included. The application is AI-assisted; the candidate must review it, understand it and disclose actual contributions. Bee was suggested in the talk but was not used in this repository. Do not claim otherwise.
+- Capacity enforcement includes confirmed tickets.
+- Resource identifiers outside SQLite's integer range are rejected.
+- Network failures produce clearer error messages.
+- Non-JSON API errors are handled gracefully.
+- Administrator provisioning normalizes email addresses.
+- Concurrent booking tests verify booking ownership and history.
+- Authentication tests verify the exact public response fields.
+- Expired JWT tokens are covered by a dedicated regression test.
+- Capacity limits use a shared constant.
+- Tailwind dependencies were upgraded to resolve a security vulnerability.
 
-## Remaining checks
-The package registry was unreachable (DNS failure), and Ruff is unavailable in the development environment. Normal React 18/Vite build, ESLint, Ruff, dependency lockfile and hosted CI remain unverified. The offline browser harness used locally available React 16 with a compatibility shim and the real FastAPI TestClient; it is not a substitute for testing the normal HTTP deployment. The screenshots are labelled accordingly. Live deployment is optional. Complete chat histories and the personal reflection must be supplied by the candidate. No assessment submission has been made.
+## Verification limitations
+
+The initial browser verification used an offline compatibility
+environment. Normal dependency installation, linting, automated
+tests and production compilation were subsequently completed
+on Windows.
+
+The frontend automated tests cover API-client behaviour rather
+than comprehensive React component testing.
+
+The Railway application is publicly accessible. Complete
+authenticated live testing and persistence after redeployment
+should be checked before submission.
+
+The initial implementation was produced with extensive ChatGPT
+assistance. Subsequent local verification and engineering review
+strengthened the tests and implementation. Bee was not used.
+
+## Known trade-offs
+
+- SQLite is appropriate for this assessment but is not intended
+  for a large distributed, high-concurrency deployment.
+- Registration exposes whether an email is already registered.
+  Login timing mitigation is documented as future hardening.
+- Payments, email notifications and ticket scanning are outside scope.
+
+## Evidence
+
+- Test and coverage reports: `reports/`
+- Application screenshots: `docs/screenshots/`
+- Engineering decisions: `docs/DECISIONS.md`
+- AI conversation records: `prompts/`
+- CI: https://github.com/himeshintwala/EventFlow/actions
+- Live application: https://eventflow-production-ec996005.up.railway.app/

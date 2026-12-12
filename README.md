@@ -51,7 +51,42 @@ From `backend`, using its virtual environment Python:
 ```
 From frontend: `npm test`, `npm run lint` and `npm run build`.
 
-Actual results from the AI-assisted development environment: [32 backend tests passed](reports/backend-tests.txt),- [Final local backend test report](reports/local-backend-tests.txt),- [Final local backend coverage report](reports/local-backend-coverage.txt), [97% backend line coverage](reports/backend-coverage.txt), and [5 frontend API-client tests passed](reports/frontend-tests.txt). The frontend tests mock fetch and exercise the API client; they are not React component tests. See [acceptance test matrix](docs/TEST_MATRIX.md), [browser smoke report](reports/browser-smoke.txt) and Git history for observed red-green cycles. GitHub Actions quality checks are configured, but no hosted run is claimed. Local verification was completed on Windows. Backend tests,Ruff linting, frontend tests, ESLint and the production build passed. Tailwind was upgraded to 4.3.5 to remove the vulnerable transitive tar dependency, and npm reported zero vulnerabilities. See the local verification reports in the reports/ directory.
+### Final verification results
+
+| Check | Result |
+|---|---|
+| Backend automated tests | 32 passed |
+| Backend line coverage | 97% |
+| Frontend API-client tests | 5 passed |
+| Backend Ruff linting | Passed |
+| Frontend ESLint | Passed |
+| Production build | Passed |
+| npm security audit | 0 vulnerabilities |
+| GitHub Actions | Backend and frontend passed |
+| Live deployment | Railway |
+
+### Verification reports
+
+- [Backend test report](reports/local-backend-tests.txt)
+- [Backend coverage report](reports/local-backend-coverage.txt)
+- [Frontend test report](reports/local-frontend-tests.txt)
+- [Frontend lint report](reports/local-frontend-lint.txt)
+- [Production build report](reports/local-frontend-build.txt)
+- [npm security audit](reports/local-npm-audit.txt)
+- [Acceptance test matrix](docs/TEST_MATRIX.md)
+- [Browser smoke test report](reports/browser-smoke.txt)
+
+Final local verification was completed on Windows.
+The frontend tests cover the API client using mocked fetch
+requests, rather than individual React components.
+
+Tailwind CSS was upgraded to 4.3.5 to remove the vulnerable
+transitive tar dependency. The production build and security
+audit were successfully verified after the upgrade.
+
+Earlier test reports are retained as historical development
+evidence. Git history preserves the incremental development
+and regression-testing process.
 
 Optional browser automation: with a fresh seeded demo DB and normal compiled app running at port 8000, install Playwright (`python -m pip install playwright`, then `python -m playwright install chromium`) using the backend venv, and run `python scripts/smoke_test.py` from the root with that Python. The script asks for the demo admin password, creates synthetic records, exercises both roles and captures screenshots. Use only a disposable demo DB. If the automation fails, verify and capture screenshots manually. Keep actual outputs.
 
