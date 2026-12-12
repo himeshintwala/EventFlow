@@ -1,0 +1,44 @@
+
+> eventflow-frontend@1.0.0 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: sends the bearer token and JSON request body
+ok 1 - sends the bearer token and JSON request body
+  ---
+  duration_ms: 17.978367
+  type: 'test'
+  ...
+# Subtest: preserves the server error message and status
+ok 2 - preserves the server error message and status
+  ---
+  duration_ms: 0.621126
+  type: 'test'
+  ...
+# Subtest: handles empty successful delete responses
+ok 3 - handles empty successful delete responses
+  ---
+  duration_ms: 0.243186
+  type: 'test'
+  ...
+# Subtest: shows a useful error when the API returns a non-JSON gateway failure
+ok 4 - shows a useful error when the API returns a non-JSON gateway failure
+  ---
+  duration_ms: 0.3713
+  type: 'test'
+  ...
+# Subtest: shows a useful error when the network is unavailable
+ok 5 - shows a useful error when the network is unavailable
+  ---
+  duration_ms: 0.272851
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68.225529
