@@ -23,3 +23,23 @@ The initial specification and plan were committed before implementation. This tr
 - [ ] Commit actual changes and evidence with appropriate AI attribution. Verify the GitHub Actions run if pushing to GitHub.
 - [ ] Optional: deploy with a persistent SQLite disk and private environment secret; verify public demo only if time permits.
 - [ ] Submit a public repository or verified final bundle, any actual demo URL, resume and form answers. Verify reviewer access before the 13 December 2026, 10 PM IST deadline.
+## Local verification — 12 December 2026
+
+- Backend automated tests: 31 passed.
+- Backend line coverage: 97%.
+- Backend Ruff linting: passed.
+- Frontend production build: passed.
+- Tailwind CSS upgraded to 4.3.5.
+- Vulnerable transitive tar dependency removed.
+- npm security audit: zero vulnerabilities.
+- Dependency lockfile generated and committed.
+- Local application screenshots captured.
+- README and AI usage reflection updated.
+
+## Remaining delivery tasks
+
+- Complete AI conversation history.
+- GitHub publication.
+- Hosted CI/CD verification.
+- Live deployment (optional).
+- Final assessment submission.
