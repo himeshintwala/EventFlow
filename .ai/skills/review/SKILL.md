@@ -1,0 +1,2 @@
+# Coding standards and review
+Use descriptive names, small cohesive functions, typed API input, parameterized SQL, one responsibility per module. Verify role/ownership on the server. Never return password hashes. Use integer minor currency units, UTC times, transactional writes. Prefer accessible HTML, predictable errors and minimal dependencies. Run lint, tests and build before delivery. Explain trade-offs rather than inventing abstractions.
