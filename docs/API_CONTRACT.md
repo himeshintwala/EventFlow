@@ -15,6 +15,6 @@ Base path `/api`; protected endpoints expect `Authorization: Bearer <token>`. Re
 | GET | /bookings/me | Current user's bookings, including cancelled records |
 | POST | /bookings/{id}/cancel | Owner only, no body required → cancelled booking |
 
-Event object: `{id,code,name,venue,category,startsAt,ticketPrice,seatsAvailable}`. Prices are INR numbers with up to two decimal places, stored as integer paise. `startsAt`, `dateFrom`, `dateTo` are ISO-8601 with timezone (e.g. `2027-01-05T18:00:00+05:30`). Search text is case-insensitive substring match. Event codes are case-insensitive exact unique identifiers.
+Event object: `{id,code,name,venue,category,startsAt,ticketPrice,seatsAvailable}`. Maximum total capacity is 1,000,000 seats (available plus confirmed). Prices are INR numbers with up to two decimal places, stored as integer paise. `startsAt`, `dateFrom`, `dateTo` are ISO-8601 with timezone (e.g. `2027-01-05T18:00:00+05:30`). Search text is case-insensitive substring match. Event codes are case-insensitive exact unique identifiers.
 
 Booking object: `{id,userId,eventId,eventName,eventCode,venue,startsAt,tickets,ticketPrice,totalPrice,bookedAt,status}`. Status `confirmed` or `cancelled`. Price is immutable at booking time, event name/venue/date reflect current event. Server time and database transactions enforce eligibility. Invalid requests never change inventory.

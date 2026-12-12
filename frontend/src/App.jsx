@@ -169,8 +169,7 @@ function Bookings({ items, busy, cancel }) {
           <div>
             <span className={`status ${item.status}`}>{item.status}</span>
             <p>
-              {item.tickets} 
-              {item.tickets === 1 ? 'ticket' : 'tickets'}
+              {`${item.tickets} ${item.tickets === 1 ? 'ticket' : 'tickets'}`}
             </p>
             <strong>
               {money(item.totalPrice)}
@@ -317,8 +316,7 @@ export default class App extends React.Component {
                   <h2>Upcoming events</h2>
                 </div>
                 <span className="result-count">
-                  {events.length} 
-                  {events.length === 1 ? 'event' : 'events'}
+                  {`${events.length} ${events.length === 1 ? 'event' : 'events'}`}
                 </span>
               </div>
               {!events.length && !busy ? <div className="empty">

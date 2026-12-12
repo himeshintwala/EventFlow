@@ -1,9 +1,9 @@
 # EventFlow
 
-A full-stack event discovery and ticket booking system developed for the Incubyte TDD kata. Customers discover events, filter by name, venue, category, dates and price, book tickets and cancel eligible reservations. Administrators create, update, archive events and add inventory. The server enforces every business rule, including concurrency and price snapshots.
+A full-stack event discovery and ticket booking system developed for the Incubyte TDD kata. Customers discover events, filter by name, venue, category, dates and price, book tickets and cancel eligible reservations. Administrators can create and edit events, remove eligible events, and add seats. The backend stores bookings and updates inventory in a transaction.
 
 ## Stack and architecture
-FastAPI, SQLite (on-disk), JWT, salted scrypt passwords, React 18, Tailwind CSS 4, Vite, pytest, Ruff and ESLint. The follow-up assessment email permits any stack. SQLite minimizes infrastructure while transactions protect seat inventory. See [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [API contract](docs/API_CONTRACT.md), [requirements](docs/REQUIREMENTS.md) and [implementation plan](IMPLEMENTATION_PLAN.md).
+FastAPI, SQLite (on-disk), JWT, salted scrypt passwords, React 18, Tailwind CSS 4, Vite, pytest, Ruff and ESLint. The follow-up assessment email permits any stack. SQLite minimizes infrastructure while transactions protect seat inventory. See [architecture](docs/ARCHITECTURE.md), [UI design](docs/DESIGN.md), [coding standards](docs/CODING_STANDARDS.md), [decisions](docs/DECISIONS.md), [API contract](docs/API_CONTRACT.md), [requirements](docs/REQUIREMENTS.md) and [implementation plan](IMPLEMENTATION_PLAN.md).
 
 ## Local setup (Windows PowerShell)
 Prerequisites: Python 3.13 (3.12 may also work, not tested), Node.js 22+, Git. Open a terminal at the repository root.
@@ -42,9 +42,9 @@ From `backend`, using its virtual environment Python:
 .\.venv\Scripts\python.exe -m coverage report -m
 .\.venv\Scripts\python.exe -m ruff check app tests
 ```
-From frontend: `npm run lint` and `npm run build`.
+From frontend: `npm test`, `npm run lint` and `npm run build`.
 
-Actual assistant-run backend results: [27 passed](reports/backend-tests.txt); [87% line coverage including untested seed CLI](reports/backend-coverage.txt). See [acceptance test matrix](docs/TEST_MATRIX.md), [browser smoke report](reports/browser-smoke.txt) and Git history for observed red-green cycles. GitHub Actions quality checks are configured, but no hosted run is claimed. Normal npm lint/build and Ruff need verification on a network-enabled machine.
+Actual results from the AI-assisted development environment: [31 backend tests passed](reports/backend-tests.txt), [97% backend line coverage](reports/backend-coverage.txt), and [5 frontend API-client tests passed](reports/frontend-tests.txt). The frontend tests mock fetch and exercise the API client; they are not React component tests. See [acceptance test matrix](docs/TEST_MATRIX.md), [browser smoke report](reports/browser-smoke.txt) and Git history for observed red-green cycles. GitHub Actions quality checks are configured, but no hosted run is claimed. Normal npm lint/build and Ruff need verification on a network-enabled machine.
 
 Optional browser automation: with a fresh seeded demo DB and normal compiled app running at port 8000, install Playwright (`python -m pip install playwright`, then `python -m playwright install chromium`) using the backend venv, and run `python scripts/smoke_test.py` from the root with that Python. The script asks for the demo admin password, creates synthetic records, exercises both roles and captures screenshots. Use only a disposable demo DB. If the automation fails, verify and capture screenshots manually. Keep actual outputs.
 
@@ -69,7 +69,7 @@ ChatGPT assisted extensively: requirements analysis, architecture, AI skill file
 ## Known limitations and design trade-offs
 - No payments, email notifications or ticket scanning: outside scope.
 - SQLite is suitable for the kata, but a high-concurrency distributed deployment should use a database such as PostgreSQL.
-- An event with confirmed bookings cannot be deleted. This preserves booking records and cancellation rights; deletion otherwise archives the event.
+- Maximum total event capacity is 1,000,000 seats, including confirmed tickets. An event with confirmed bookings cannot be deleted. This preserves booking records and cancellation rights; deletion otherwise archives the event.
 - Date/time uses server UTC, displayed in the user's local timezone. Admin edits to event dates affect future cancellation eligibility.
 - SessionStorage token can be exposed by XSS; use strong CSP and consider secure HttpOnly cookie authentication in production. Rate limiting, password resets and email verification are production hardening, not part of the assignment.
 - No live deployment or hosted CI run has been performed. Normal frontend npm dependency installation and lockfile generation are pending.

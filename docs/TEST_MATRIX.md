@@ -10,4 +10,7 @@
 | Past event, owner-only cancellation, repeat cancellation, restore seats | tests/test_bookings.py |
 | Concurrent bookings and cancellations | tests/test_bookings.py |
 | Persistent database restart, rollback, password redaction | tests/test_reliability.py |
+| Total capacity and oversized identifiers | tests/test_reliability.py |
+| Administrator provisioning and repeatable seed | tests/test_seed.py |
+| Frontend API client: token/body, conflict, empty response, network and gateway errors | frontend/tests/api.test.js |
 | UI registration/login, filter, book, history, cancel, mobile, admin CRUD and add seats | reports/browser-smoke.txt, scripts/smoke_test.py (normal build needs local rerun) |
