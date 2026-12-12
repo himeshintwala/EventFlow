@@ -1,9 +1,13 @@
 # Implementation plan
 - [x] Requirements, decisions, agent skills and fresh repository
-- [ ] Auth: red → green → review
-- [ ] Events: red → green → review
-- [ ] Bookings: red → green → review including concurrency
-- [ ] React/Tailwind SPA and browser verification
-- [ ] Tests, lint, CI and screenshots
-- [ ] Human review, full AI conversation exports and final submission
-Optional: live deployment with persistent disk. Do not mark tasks complete without evidence.
+- [x] Auth: red → green; observed test results
+- [x] Events: red → green; observed test results
+- [x] Bookings: red → green including concurrency
+- [x] Reliability regression tests, validation security fix and formatting review
+- [x] React/Tailwind SPA source and offline browser smoke test
+- [x] Backend tests, coverage, CI configuration, actual offline screenshots
+- [ ] Install normal frontend dependencies and run lint/build; run Ruff locally
+- [ ] Verify normal browser build against fresh demo DB; update screenshots/report
+- [ ] Human review and truthful My AI Usage reflection; add all complete AI conversation histories
+- [ ] Push to fresh public GitHub repository or make verified final bundle; verify links and submit form
+- [ ] Optional: live deployment (persistent disk and secure environment variables)

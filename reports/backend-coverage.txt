@@ -1,0 +1,11 @@
+Name              Stmts   Miss  Cover   Missing
+-----------------------------------------------
+app/__init__.py       0      0   100%
+app/auth.py          78      2    97%   42, 99
+app/bookings.py      47      0   100%
+app/db.py            28      0   100%
+app/events.py       126      3    98%   110, 139, 170
+app/main.py          29      6    79%   14, 32-36
+app/seed.py          32     32     0%   2-44
+-----------------------------------------------
+TOTAL               340     43    87%

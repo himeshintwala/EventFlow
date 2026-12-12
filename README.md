@@ -1,2 +1,75 @@
 # EventFlow
-Event ticket booking TDD kata. Work in progress. See IMPLEMENTATION_PLAN.md and docs/.
+
+A full-stack event discovery and ticket booking system developed for the Incubyte TDD kata. Customers discover events, filter by name, venue, category, dates and price, book tickets and cancel eligible reservations. Administrators create, update, archive events and add inventory. The server enforces every business rule, including concurrency and price snapshots.
+
+## Stack and architecture
+FastAPI, SQLite (on-disk), JWT, salted scrypt passwords, React 18, Tailwind CSS 4, Vite, pytest, Ruff and ESLint. The follow-up assessment email permits any stack. SQLite minimizes infrastructure while transactions protect seat inventory. See [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [API contract](docs/API_CONTRACT.md), [requirements](docs/REQUIREMENTS.md) and [implementation plan](IMPLEMENTATION_PLAN.md).
+
+## Local setup (Windows PowerShell)
+Prerequisites: Python 3.13 (3.12 may also work, not tested), Node.js 22+, Git. Open a terminal at the repository root.
+
+```powershell
+cd backend
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+$env:EVENTFLOW_SECRET = .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
+.\.venv\Scripts\python.exe -m app.seed --email admin@example.com --demo
+.\.venv\Scripts\python.exe -m uvicorn app.main:from_env --factory --port 8000
+```
+Choose an admin password when prompted and keep it private. A SQLite file is created in `backend/data/` by default. Do not commit the database or secret. If reopening a terminal, set EVENTFLOW_SECRET again (rotating the key invalidates earlier tokens). `EVENTFLOW_DB` can point to another persistent file.
+
+In a second terminal, from the repository root:
+
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd run dev
+```
+Open the local URL printed by Vite (usually `http://localhost:5173`). Register a regular user; the admin created above can sign in with the chosen credentials. Demo events are synthetic and relative to the date seeded. API documentation: `http://localhost:8000/docs`.
+
+### macOS/Linux
+Use `python3 -m venv .venv`, `.venv/bin/python` instead of `py`/Windows paths, `export EVENTFLOW_SECRET=$(.venv/bin/python -c 'import secrets; print(secrets.token_hex(32))')`, and `npm` instead of `npm.cmd`. Commands otherwise equivalent.
+
+### Production-style local build
+Run `npm run build` in frontend, then restart the backend. It serves the compiled SPA and API on `http://localhost:8000`. No cross-origin configuration is needed with this same-origin setup. The root Dockerfile is an optional deployment starting point; it has not been built in the assistant environment. Mount `/data` persistently, set a strong secret, and provision admin via CLI. Never publish real credentials.
+
+## Testing and quality
+From `backend`, using its virtual environment Python:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m coverage run --source=app -m pytest -q
+.\.venv\Scripts\python.exe -m coverage report -m
+.\.venv\Scripts\python.exe -m ruff check app tests
+```
+From frontend: `npm run lint` and `npm run build`.
+
+Actual assistant-run backend results: [27 passed](reports/backend-tests.txt); [87% line coverage including untested seed CLI](reports/backend-coverage.txt). See [acceptance test matrix](docs/TEST_MATRIX.md), [browser smoke report](reports/browser-smoke.txt) and Git history for observed red-green cycles. GitHub Actions quality checks are configured, but no hosted run is claimed. Normal npm lint/build and Ruff need verification on a network-enabled machine.
+
+Optional browser automation: with a fresh seeded demo DB and normal compiled app running at port 8000, install Playwright (`python -m pip install playwright`, then `python -m playwright install chromium`) using the backend venv, and run `python scripts/smoke_test.py` from the root with that Python. The script asks for the demo admin password, creates synthetic records, exercises both roles and captures screenshots. Use only a disposable demo DB. If the automation fails, verify and capture screenshots manually. Keep actual outputs.
+
+## Screenshots
+These screenshots were captured from the actual React source running in an offline browser harness connected to the real FastAPI/SQLite test backend. See [verification limitations](reports/browser-smoke.txt). Replace or supplement with normal-build screenshots after local verification.
+
+| Sign in | Event discovery |
+|---|---|
+| ![Sign in](docs/screenshots/01-login.png) | ![Discovery](docs/screenshots/02-discovery.png) |
+
+| Booking wallet | Admin |
+|---|---|
+| ![Bookings](docs/screenshots/03-bookings.png) | ![Admin](docs/screenshots/05-admin.png) |
+
+[Mobile screenshot](docs/screenshots/04-mobile.png)
+
+## My AI Usage
+ChatGPT assisted extensively: requirements analysis, architecture, AI skill files, test design, backend and frontend implementation, red-green commits, debugging, documentation, screenshot capture and CI configuration. The initial repository was generated by ChatGPT with genuine execution of backend tests and offline browser checks. Commit authorship and co-author trailers reflect AI involvement; no human-authored implementation is implied. Other tools should be listed only if actually used.
+
+**Candidate reflection — complete before submission:** describe in your own words what you reviewed, ran, changed or rejected; what the AI helped with; what it got wrong; and how it affected your workflow. A useful concrete example is the validation-error regression: tests exposed raw password echoing and the handler was changed to remove raw input fields. Do not claim you personally observed this unless you rerun/review it. Add complete conversation exports or permitted links under [prompts/](prompts/README.md); they are not included automatically.
+
+## Known limitations and design trade-offs
+- No payments, email notifications or ticket scanning: outside scope.
+- SQLite is suitable for the kata, but a high-concurrency distributed deployment should use a database such as PostgreSQL.
+- An event with confirmed bookings cannot be deleted. This preserves booking records and cancellation rights; deletion otherwise archives the event.
+- Date/time uses server UTC, displayed in the user's local timezone. Admin edits to event dates affect future cancellation eligibility.
+- SessionStorage token can be exposed by XSS; use strong CSP and consider secure HttpOnly cookie authentication in production. Rate limiting, password resets and email verification are production hardening, not part of the assignment.
+- No live deployment or hosted CI run has been performed. Normal frontend npm dependency installation and lockfile generation are pending.
