@@ -61,14 +61,34 @@ def test_cannot_cancel_after_start_or_delete_confirmed_event(client, admin, user
     assert client.post(f"/api/bookings/{booking['id']}/cancel", headers=user).status_code == 409
 
 
+
 def test_simultaneous_bookings_cannot_oversell(client, admin, user):
     event = create_event(client, admin, seatsAvailable=1)
     register(client, 'other@example.com')
     other = login(client, 'other@example.com')
+
+    users = [user, other]
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(lambda headers: book(client,event,headers).status_code, [user,other]))
-    assert sorted(results) == [201,409]
-    assert available(client,user) == 0
+        responses = list(pool.map(lambda headers: book(client, event, headers), users))
+
+    assert sorted(response.status_code for response in responses) == [201, 409]
+    assert available(client, user) == 0
+
+    for headers, response in zip(users, responses):
+        history = client.get('/api/bookings/me', headers=headers)
+        assert history.status_code == 200
+        bookings = history.json()
+
+        if response.status_code == 201:
+            assert len(bookings) == 1
+            booking = bookings[0]
+            assert booking['id'] == response.json()['id']
+            assert booking['eventId'] == event['id']
+            assert booking['tickets'] == 1
+            assert booking['status'] == 'confirmed'
+        else:
+            assert bookings == []
+
 
 
 def test_concurrent_cancellations_restore_inventory_once(client, admin, user):
