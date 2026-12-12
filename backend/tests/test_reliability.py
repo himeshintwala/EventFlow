@@ -40,3 +40,25 @@ def test_validation_does_not_echo_secret_input(client):
     result = register(client,password='secret!')
     assert result.status_code == 422
     assert 'secret!' not in result.text
+
+
+def test_capacity_includes_confirmed_tickets(client, admin, user):
+    event = create_event(client, admin, seatsAvailable=1_000_000)
+    path = f"/api/events/{event['id']}"
+    booking = client.post(path+'/book', headers=user, json={'tickets': 1}).json()
+    assert client.post(path+'/add-seats', headers=admin, json={'seats': 1}).status_code == 422
+    assert client.post(f"/api/bookings/{booking['id']}/cancel", headers=user).status_code == 200
+    assert client.get('/api/events', headers=user).json()[0]['seatsAvailable'] == 1_000_000
+
+
+def test_out_of_range_resource_ids_are_rejected(client, admin, user):
+    huge_id = 2**63
+    for method, path, headers, body in [
+        ('PUT', f'/api/events/{huge_id}', admin, {'name': 'Updated'}),
+        ('DELETE', f'/api/events/{huge_id}', admin, None),
+        ('POST', f'/api/events/{huge_id}/add-seats', admin, {'seats': 1}),
+        ('POST', f'/api/events/{huge_id}/book', user, {'tickets': 1}),
+        ('POST', f'/api/bookings/{huge_id}/cancel', user, None),
+    ]:
+        response = client.request(method, path, headers=headers, json=body)
+        assert response.status_code == 422
