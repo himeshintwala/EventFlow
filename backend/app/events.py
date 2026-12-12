@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query, Path
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .auth import admin_user, current_user
@@ -12,7 +12,9 @@ from .db import connection
 router = APIRouter(prefix='/api/events', tags=['Events'])
 Text = Annotated[str, Field(min_length=1, max_length=160)]
 Money = Annotated[Decimal, Field(ge=0, le=10000000, decimal_places=2, allow_inf_nan=False)]
-Seats = Annotated[int, Field(strict=True, ge=0, le=1000000)]
+MAX_CAPACITY = 1_000_000
+Seats = Annotated[int, Field(strict=True, ge=0, le=MAX_CAPACITY)]
+ResourceId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 def utc(value):
@@ -133,7 +135,7 @@ def create(data: EventCreate, request: Request, user=Depends(admin_user)):
 
 
 @router.put('/{event_id}')
-def update(event_id: int, data: EventUpdate, request: Request, user=Depends(admin_user)):
+def update(event_id: ResourceId, data: EventUpdate, request: Request, user=Depends(admin_user)):
     changes = data.model_dump(exclude_unset=True)
     if not changes or any(value is None for value in changes.values()):
         raise HTTPException(422, 'Provide non-null event fields to update')
@@ -153,7 +155,7 @@ def update(event_id: int, data: EventUpdate, request: Request, user=Depends(admi
 
 
 @router.delete('/{event_id}', status_code=204)
-def delete(event_id: int, request: Request, user=Depends(admin_user)):
+def delete(event_id: ResourceId, request: Request, user=Depends(admin_user)):
     with connection(request.app.state.database_path, write=True) as db:
         get_event(db, event_id)
         if db.execute("SELECT 1 FROM bookings WHERE event_id=? AND status='confirmed'", (event_id,)).fetchone():
@@ -163,10 +165,14 @@ def delete(event_id: int, request: Request, user=Depends(admin_user)):
 
 
 @router.post('/{event_id}/add-seats')
-def add_seats(event_id: int, data: AddSeats, request: Request, user=Depends(admin_user)):
+def add_seats(event_id: ResourceId, data: AddSeats, request: Request, user=Depends(admin_user)):
     with connection(request.app.state.database_path, write=True) as db:
         event = get_event(db, event_id)
-        if event['seats_available'] + data.seats > 1000000:
+        confirmed_tickets = db.execute(
+            "SELECT COALESCE(SUM(tickets), 0) FROM bookings "
+            "WHERE event_id=? AND status='confirmed'", (event_id,)
+        ).fetchone()[0]
+        if event['seats_available'] + confirmed_tickets + data.seats > MAX_CAPACITY:
             raise HTTPException(422, 'Seat capacity limit exceeded')
         db.execute('UPDATE events SET seats_available=seats_available+? WHERE id=?', (data.seats,event_id))
         return event_json(get_event(db,event_id))

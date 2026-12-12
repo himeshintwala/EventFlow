@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import current_user
 from .db import connection
-from .events import get_event, now
+from .events import ResourceId, get_event, now
 
 router = APIRouter(prefix='/api', tags=['Bookings'])
 
@@ -35,7 +35,7 @@ def get_booking(db, booking_id):
 
 
 @router.post('/events/{event_id}/book', status_code=201)
-def book(event_id: int, data: TicketRequest, request: Request, user=Depends(current_user)):
+def book(event_id: ResourceId, data: TicketRequest, request: Request, user=Depends(current_user)):
     # All reads and writes take place in one serialized SQLite write transaction.
     with connection(request.app.state.database_path, write=True) as db:
         event = get_event(db, event_id)
@@ -58,7 +58,7 @@ def my_bookings(request: Request, user=Depends(current_user)):
 
 
 @router.post('/bookings/{booking_id}/cancel')
-def cancel(booking_id: int, request: Request, user=Depends(current_user)):
+def cancel(booking_id: ResourceId, request: Request, user=Depends(current_user)):
     with connection(request.app.state.database_path, write=True) as db:
         booking = get_booking(db,booking_id)
         if booking['user_id'] != user['id']:
