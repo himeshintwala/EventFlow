@@ -61,7 +61,7 @@ class EventCreate(EventUpdate):
 
 class AddSeats(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    seats: Annotated[int, Field(strict=True, ge=1, le=1000000)]
+    seats: Annotated[int, Field(strict=True, ge=1, le=MAX_CAPACITY)]
 
 
 def event_json(row):

@@ -5,14 +5,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import current_user
 from .db import connection
-from .events import ResourceId, get_event, now
+from .events import MAX_CAPACITY, ResourceId, get_event, now
 
 router = APIRouter(prefix='/api', tags=['Bookings'])
 
 
 class TicketRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    tickets: Annotated[int, Field(strict=True, ge=1, le=1000000)]
+    tickets: Annotated[int, Field(strict=True, ge=1, le=MAX_CAPACITY)]
 
 
 BOOKING_QUERY = '''SELECT b.*, e.name AS event_name, e.venue, e.starts_at, e.code
