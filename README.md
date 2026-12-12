@@ -1,6 +1,12 @@
 # EventFlow
 [![Quality checks](https://github.com/himeshintwala/EventFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/himeshintwala/EventFlow/actions/workflows/ci.yml)
 
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Online-success)](https://eventflow-production-ec996005.up.railway.app/)
+
+**Live Application:** https://eventflow-production-ec996005.up.railway.app/
+
+
 A full-stack event discovery and ticket booking system developed for the Incubyte TDD kata. Customers discover events, filter by name, venue, category, dates and price, book tickets and cancel eligible reservations. Administrators can create and edit events, remove eligible events, and add seats. The backend stores bookings and updates inventory in a transaction.
 
 ## Stack and architecture
@@ -85,5 +91,6 @@ This experience helped me understand the importance of testing, dependency manag
 - Maximum total event capacity is 1,000,000 seats, including confirmed tickets. An event with confirmed bookings cannot be deleted. This preserves booking records and cancellation rights; deletion otherwise archives the event.
 - Date/time uses server UTC, displayed in the user's local timezone. Admin edits to event dates affect future cancellation eligibility.
 - SessionStorage token can be exposed by XSS; use strong CSP and consider secure HttpOnly cookie authentication in production. Rate limiting, password resets and email verification are production hardening, not part of the assignment.
-- No live deployment
+- The application is deployed on Railway using Docker, with
+persistent SQLite storage and environment-based JWT configuration.
 GitHub Actions successfully verified both the backend and frontend quality-check jobs. All CI jobs passed.
