@@ -57,7 +57,7 @@ From frontend: `npm test`, `npm run lint` and `npm run build`.
 |---|---|
 | Backend automated tests | 32 passed |
 | Backend line coverage | 97% |
-| Frontend API-client tests | 5 passed |
+| Frontend API-client tests | 10 passed |
 | Backend Ruff linting | Passed |
 | Frontend ESLint | Passed |
 | Production build | Passed |

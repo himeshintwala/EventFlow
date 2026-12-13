@@ -4,9 +4,10 @@ import getpass
 import os
 from datetime import datetime, timedelta, timezone
 
-from .auth import Registration, add_user
+from .auth import add_user
+from .schemas.auth import Registration
 from .db import initialize, connection
-from .events import utc
+from .utils.dates import utc
 
 
 def main():

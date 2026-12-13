@@ -29,7 +29,7 @@ sequence, test-first changes and subsequent improvements.
 - [x] Backend line coverage: 97%.
 - [x] Ruff linting passed.
 - [x] Frontend dependencies installed.
-- [x] Frontend API-client tests: 5 passed.
+- [x] Frontend API-client and utility tests: 10 passed.
 - [x] Frontend ESLint passed.
 - [x] Production build passed.
 - [x] Tailwind upgraded to 4.3.5.

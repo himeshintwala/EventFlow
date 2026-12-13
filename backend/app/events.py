@@ -1,109 +1,18 @@
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query, Path
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query
 
-from .auth import admin_user, current_user
 from .db import connection
+from .dependencies.auth import admin_user, current_user
+from .schemas.common import MAX_CAPACITY, ResourceId
+from .schemas.events import AddSeats, EventCreate, EventUpdate
+from .services.events import event_json, get_event, query_events
+from .utils.dates import utc
 
 router = APIRouter(prefix='/api/events', tags=['Events'])
-Text = Annotated[str, Field(min_length=1, max_length=160)]
-Money = Annotated[Decimal, Field(ge=0, le=10000000, decimal_places=2, allow_inf_nan=False)]
-MAX_CAPACITY = 1_000_000
-Seats = Annotated[int, Field(strict=True, ge=0, le=MAX_CAPACITY)]
-ResourceId = Annotated[int, Path(ge=1, le=2**63 - 1)]
-
-
-def utc(value):
-    if value.tzinfo is None or value.utcoffset() is None:
-        raise ValueError('Provide date and time with a timezone')
-    return value.astimezone(timezone.utc).isoformat(timespec='microseconds')
-
-
-def now():
-    return utc(datetime.now(timezone.utc))
-
-
-class EventUpdate(BaseModel):
-    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
-    code: Text | None = None
-    name: Text | None = None
-    venue: Text | None = None
-    category: Text | None = None
-    startsAt: datetime | None = None
-    ticketPrice: Money | None = None
-
-    @field_validator('startsAt')
-    @classmethod
-    def timezone_required(cls, value):
-        if value is not None:
-            utc(value)
-        return value
-
-    @field_validator('code')
-    @classmethod
-    def normalized_code(cls, value):
-        return value.upper() if value else value
-
-
-class EventCreate(EventUpdate):
-    code: Text
-    name: Text
-    venue: Text
-    category: Text
-    startsAt: datetime
-    ticketPrice: Money
-    seatsAvailable: Seats
-
-
-class AddSeats(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    seats: Annotated[int, Field(strict=True, ge=1, le=MAX_CAPACITY)]
-
-
-def event_json(row):
-    return {'id': row['id'], 'code': row['code'], 'name': row['name'], 'venue': row['venue'],
-            'category': row['category'], 'startsAt': row['starts_at'],
-            'ticketPrice': row['price_paise']/100, 'seatsAvailable': row['seats_available']}
-
-
-def get_event(db, event_id):
-    event = db.execute('SELECT * FROM events WHERE id=? AND archived=0', (event_id,)).fetchone()
-    if event is None:
-        raise HTTPException(404, 'Event not found')
-    return event
-
-
-def query_events(path, include_past=False, name=None, venue=None, category=None, date_from=None,
-                 date_to=None, min_price=None, max_price=None):
-    clauses, values = ['archived=0'], []
-    if not include_past:
-        clauses.append('starts_at > ?')
-        values.append(now())
-    for field, value in [('name', name), ('venue', venue), ('category', category)]:
-        if value:
-            clauses.append(f'instr(lower({field}), lower(?)) > 0')
-            values.append(value.strip())
-    try:
-        if date_from and date_to and utc(date_from) > utc(date_to):
-            raise ValueError('Invalid date range')
-        if min_price is not None and max_price is not None and min_price > max_price:
-            raise ValueError('Invalid price range')
-        for field, op, value in [('starts_at','>=',utc(date_from) if date_from else None),
-                                 ('starts_at','<=',utc(date_to) if date_to else None),
-                                 ('price_paise','>=',int(min_price*100) if min_price is not None else None),
-                                 ('price_paise','<=',int(max_price*100) if max_price is not None else None)]:
-            if value is not None:
-                clauses.append(f'{field} {op} ?')
-                values.append(value)
-    except ValueError as exc:
-        raise HTTPException(422, str(exc)) from exc
-    with connection(path) as db:
-        rows = db.execute('SELECT * FROM events WHERE ' + ' AND '.join(clauses) + ' ORDER BY starts_at, id', values).fetchall()
-        return [event_json(row) for row in rows]
 
 
 @router.get('')
@@ -166,6 +75,7 @@ def delete(event_id: ResourceId, request: Request, user=Depends(admin_user)):
 
 @router.post('/{event_id}/add-seats')
 def add_seats(event_id: ResourceId, data: AddSeats, request: Request, user=Depends(admin_user)):
+    """Cap total inventory, including tickets already reserved by customers."""
     with connection(request.app.state.database_path, write=True) as db:
         event = get_event(db, event_id)
         confirmed_tickets = db.execute(

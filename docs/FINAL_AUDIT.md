@@ -26,7 +26,7 @@ coding standards and software craftsmanship principles.
 | Coding standards and design | Documented |
 | Backend tests | 32 passed |
 | Backend line coverage | 97% |
-| Frontend API-client tests | 5 passed |
+| Frontend API-client and utility tests | 10 passed |
 | Backend and frontend linting | Passed |
 | Production build | Passed |
 | npm security audit | Zero vulnerabilities |
@@ -83,3 +83,57 @@ strengthened the tests and implementation. Bee was not used.
 - AI conversation records: `prompts/`
 - CI: https://github.com/himeshintwala/EventFlow/actions
 - Live application: https://eventflow-production-ec996005.up.railway.app/
+
+
+## Structural Improvements Following Independent Review
+
+Based on feedback from an independent review, the project
+was refactored to improve readability, maintainability
+and separation of responsibilities.
+
+### Frontend Improvements
+
+- Separated pages, reusable components and utility functions.
+- Reduced the size and responsibilities of App.jsx.
+- Improved function and variable naming.
+- Added five automated utility tests.
+- Preserved the existing UI design and functionality.
+
+### Backend Improvements
+
+- Separated services, schemas, authentication dependencies
+  and shared utilities.
+- Separated API handlers from business logic.
+- Preserved database transactions and API contracts.
+- Added documentation comments to complex operations.
+
+### SOLID and Clean Code
+
+- Single Responsibility: Each module has a focused purpose.
+- Dependency Inversion: FastAPI dependencies separate
+  authentication and application concerns.
+- Avoided unnecessary abstractions and overengineering.
+- Used descriptive names and reusable functions.
+
+### AI-Assisted Development
+
+- Expanded all four AI skill files with detailed guidelines.
+- Used ChatGPT to assist with structural refactoring.
+- Verified the changes through automated and manual testing.
+- Preserved the existing Git history.
+
+### Post-Refactoring Verification
+
+| Check | Result |
+|---|---|
+| Backend tests | 32 passed |
+| Backend line coverage | 97% |
+| Booking service coverage | 100% |
+| Event service coverage | 100% |
+| Frontend tests | 10 passed |
+| Ruff linting | Passed |
+| Production build | Passed |
+| Local manual testing | Completed |
+
+The refactoring improves maintainability while preserving
+existing application behaviour.

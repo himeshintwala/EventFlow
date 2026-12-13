@@ -40,6 +40,7 @@ def initialize(path):
 
 @contextmanager
 def connection(path, write=False):
+    """Reserve the SQLite writer before reading inventory and roll back failed writes."""
     db = connect(path)
     try:
         if write:
